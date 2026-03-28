@@ -3,6 +3,17 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "description": "Preview how SVGs look when rasterized at small pixel sizes",
+  "homepage": "https://material-extensions.github.io/svg-pixel-preview/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/material-extensions/svg-pixel-preview.git"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/material-extensions"
+  },
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

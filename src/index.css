@@ -30,7 +30,32 @@ h1 {
   color: var(--text-bright);
   font-size: 24px;
   font-weight: 500;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 24px;
+}
+
+.github-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.github-link:hover {
+  color: var(--text-bright);
+  border-color: var(--text);
 }
 
 /* Drop zone */

@@ -1,14 +1,55 @@
+import { useState, useCallback, useRef } from 'react';
 import { useSvgFile } from './hooks/useSvgFile';
+import { useClipboardPaste } from './hooks/useClipboardPaste';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { SvgDropZone } from './components/SvgDropZone';
 import { SizeGrid } from './components/SizeGrid';
+import { DEMO_SVG } from './constants/demoSvg';
+
+const ALL_SIZES = [16, 24, 32, 48];
 
 export default function App() {
-  const { svgContent, fileName, loadFile } = useSvgFile();
+  const { svgContent, fileName, loadFile, loadContent, clear } = useSvgFile();
+  const [selectedSizes, setSelectedSizes] = useState<Set<number>>(
+    () => new Set([16]),
+  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleSize = useCallback((size: number) => {
+    setSelectedSizes((prev) => {
+      const next = new Set(prev);
+      if (next.has(size)) next.delete(size);
+      else next.add(size);
+      return next;
+    });
+  }, []);
+
+  const handlePaste = useCallback(
+    (svgText: string) => loadContent(svgText),
+    [loadContent],
+  );
+
+  useClipboardPaste(handlePaste);
+
+  useKeyboardShortcuts([
+    { key: '1', handler: () => toggleSize(16) },
+    { key: '2', handler: () => toggleSize(24) },
+    { key: '3', handler: () => toggleSize(32) },
+    { key: '4', handler: () => toggleSize(48) },
+    {
+      key: 'o',
+      ctrlKey: true,
+      handler: () => fileInputRef.current?.click(),
+    },
+  ]);
 
   return (
     <>
       <header className="app-header">
-        <h1>SVG Pixel Preview</h1>
+        <div>
+          <h1>SVG Pixel Preview</h1>
+          <p className="tagline">See how your SVGs look at small pixel sizes</p>
+        </div>
         <a
           href="https://github.com/material-extensions/svg-pixel-preview"
           target="_blank"
@@ -22,9 +63,45 @@ export default function App() {
           GitHub
         </a>
       </header>
-      <SvgDropZone onFileLoad={loadFile} fileName={fileName} />
 
-      {svgContent && <SizeGrid svgContent={svgContent} />}
+      {/* Hidden file input for Ctrl+O shortcut */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".svg,image/svg+xml"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) loadFile(file);
+        }}
+      />
+
+      <SvgDropZone
+        onFileLoad={loadFile}
+        onContentLoad={loadContent}
+        onClear={clear}
+        fileName={fileName}
+        svgContent={svgContent}
+      />
+
+      {svgContent ? (
+        <SizeGrid
+          svgContent={svgContent}
+          selectedSizes={selectedSizes}
+          onToggleSize={toggleSize}
+          onSelectAll={() => setSelectedSizes(new Set(ALL_SIZES))}
+          onDeselectAll={() => setSelectedSizes(new Set())}
+        />
+      ) : (
+        <div className="demo-section">
+          <p className="demo-label">Example preview</p>
+          <SizeGrid
+            svgContent={DEMO_SVG}
+            selectedSizes={new Set(ALL_SIZES)}
+            isDemo
+          />
+        </div>
+      )}
     </>
   );
 }

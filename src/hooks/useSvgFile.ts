@@ -5,6 +5,7 @@ interface SvgFile {
   svgUrl: string | null;
   fileName: string | null;
   loadFile: (file: File) => void;
+  loadContent: (content: string, name?: string) => void;
   clear: () => void;
 }
 
@@ -37,5 +38,18 @@ export function useSvgFile(): SvgFile {
     [svgUrl],
   );
 
-  return { svgContent, svgUrl, fileName, loadFile, clear };
+  const loadContent = useCallback(
+    (content: string, name?: string) => {
+      if (svgUrl) URL.revokeObjectURL(svgUrl);
+
+      const blob = new Blob([content], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      setSvgUrl(url);
+      setSvgContent(content);
+      setFileName(name ?? 'pasted.svg');
+    },
+    [svgUrl],
+  );
+
+  return { svgContent, svgUrl, fileName, loadFile, loadContent, clear };
 }

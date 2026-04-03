@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useRasterize } from '../hooks/useRasterize';
 
 interface PixelPreviewProps {
   svgContent: string;
   size: number;
   displaySize?: number;
   label?: string;
+  compact?: boolean;
+  bgStyle?: React.CSSProperties;
+  useCheckerboard?: boolean;
 }
 
 export function PixelPreview({
@@ -12,49 +15,45 @@ export function PixelPreview({
   size,
   displaySize = 256,
   label,
+  compact = false,
+  bgStyle,
+  useCheckerboard = true,
 }: PixelPreviewProps) {
-  const [rasterUrl, setRasterUrl] = useState<string | null>(null);
+  const { rasterUrl, isLoading } = useRasterize(svgContent, size);
 
-  useEffect(() => {
-    let cancelled = false;
+  const handleDownload = () => {
+    if (!rasterUrl) return;
+    const a = document.createElement('a');
+    a.href = rasterUrl;
+    a.download = `preview-${size}x${size}.png`;
+    a.click();
+  };
 
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgContent, 'image/svg+xml');
-    const svgEl = doc.documentElement;
+  const bgClassName = useCheckerboard ? 'checkerboard' : 'preview-bg';
+  const bgInlineStyle = useCheckerboard
+    ? { width: displaySize, height: displaySize }
+    : { width: displaySize, height: displaySize, ...bgStyle };
 
-    // Inject explicit dimensions so the browser rasterizes at exactly this size
-    svgEl.setAttribute('width', String(size));
-    svgEl.setAttribute('height', String(size));
-
-    const serialized = new XMLSerializer().serializeToString(svgEl);
-    const blob = new Blob([serialized], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const img = new Image();
-    img.onload = () => {
-      if (cancelled) {
-        URL.revokeObjectURL(url);
-        return;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-
-      const ctx = canvas.getContext('2d')!;
-      ctx.clearRect(0, 0, size, size);
-      ctx.drawImage(img, 0, 0, size, size);
-
-      setRasterUrl(canvas.toDataURL());
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
-
-    return () => {
-      cancelled = true;
-      URL.revokeObjectURL(url);
-    };
-  }, [svgContent, size]);
+  if (compact) {
+    return (
+      <div className="pixel-preview">
+        <div
+          className={`${bgClassName} ${isLoading ? 'loading-skeleton' : ''}`}
+          style={{ width: displaySize, height: displaySize, ...(!useCheckerboard ? bgStyle : {}) }}
+        >
+          {rasterUrl && (
+            <img
+              src={rasterUrl}
+              alt={`${size}x${size} pixelated`}
+              className="pixelated fade-in"
+              width={displaySize}
+              height={displaySize}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pixel-preview">
@@ -65,25 +64,33 @@ export function PixelPreview({
             Pixelated ({size}x{size})
           </div>
           <div
-            className="checkerboard"
-            style={{ width: displaySize, height: displaySize }}
+            className={`${bgClassName} ${isLoading ? 'loading-skeleton' : ''}`}
+            style={bgInlineStyle}
           >
             {rasterUrl && (
               <img
                 src={rasterUrl}
                 alt={`${size}x${size} pixelated`}
-                className="pixelated"
+                className="pixelated fade-in"
                 width={displaySize}
                 height={displaySize}
               />
             )}
           </div>
+          <button className="download-btn" onClick={handleDownload} disabled={!rasterUrl}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            PNG
+          </button>
         </div>
         <div className="pixel-preview__cell">
           <div className="pixel-preview__subtitle">Original SVG</div>
           <div
-            className="checkerboard"
-            style={{ width: displaySize, height: displaySize }}
+            className={bgClassName}
+            style={bgInlineStyle}
           >
             <img
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}`}

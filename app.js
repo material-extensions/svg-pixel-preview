@@ -36,6 +36,11 @@ async function loadImage(svg, size) {
   return image;
 }
 
+function drawPixels(canvas, image, size) {
+  canvas.width = canvas.height = size;
+  canvas.getContext("2d").drawImage(image, 0, 0, size, size);
+}
+
 async function createPreview({ name, source }) {
   const preview = previewTemplate.content.firstElementChild.cloneNode(true);
   const caption = preview.querySelector("figcaption");
@@ -46,8 +51,7 @@ async function createPreview({ name, source }) {
     const image = await loadImage(toScalableSvg(source), size);
     preview.style.setProperty("--size", size);
     for (const canvas of preview.querySelectorAll("canvas")) {
-      canvas.width = canvas.height = size;
-      canvas.getContext("2d").drawImage(image, 0, 0, size, size);
+      drawPixels(canvas, image, size);
     }
     for (const original of preview.querySelectorAll(".original")) original.src = image.src;
   } catch {
@@ -64,9 +68,14 @@ async function renderPreviews() {
   if (currentIcons === icons && size === selectedSize()) previews.replaceChildren(...elements);
 }
 
+function showStatus(message, { isLoading = false } = {}) {
+  status.textContent = message;
+  status.classList.toggle("loading", isLoading);
+}
+
 async function showIcons(message, readIcons) {
   const load = ++latestLoad;
-  status.textContent = message;
+  showStatus(message, { isLoading: true });
   icons = [];
   previews.replaceChildren();
 
@@ -74,10 +83,11 @@ async function showIcons(message, readIcons) {
     const loadedIcons = await readIcons();
     if (load !== latestLoad) return;
     icons = loadedIcons;
-    status.textContent = icons.length ? "" : "No SVG files found.";
     await renderPreviews();
+    if (load !== latestLoad) return;
+    showStatus(icons.length ? "" : "No SVG files found.");
   } catch (error) {
-    if (load === latestLoad) status.textContent = error.message;
+    if (load === latestLoad) showStatus(error.message);
   }
 }
 
@@ -102,22 +112,27 @@ async function fetchChangedFiles(repository, number) {
   }
 }
 
+async function fetchIcon(repository, file) {
+  const commit = new URL(file.contents_url).searchParams.get("ref");
+  const path = file.filename.split("/").map(encodeURIComponent).join("/");
+  const response = await fetchOrFail(`https://raw.githubusercontent.com/${repository}/${commit}/${path}`);
+  return { name: file.filename, source: await response.text() };
+}
+
 async function fetchPullRequestIcons(repository, number) {
   const files = await fetchChangedFiles(repository, number);
   const svgFiles = files.filter((file) => file.status !== "removed" && file.filename.endsWith(".svg"));
 
-  return Promise.all(
-    svgFiles.map(async (file) => {
-      const commit = new URL(file.contents_url).searchParams.get("ref");
-      const path = file.filename.split("/").map(encodeURIComponent).join("/");
-      const response = await fetchOrFail(`https://raw.githubusercontent.com/${repository}/${commit}/${path}`);
-      return { name: file.filename, source: await response.text() };
-    }),
-  );
+  return Promise.all(svgFiles.map((file) => fetchIcon(repository, file)));
 }
 
-function showPullRequest(repository, number) {
+function openPullRequest(url) {
+  const match = url.trim().match(PULL_REQUEST_URL);
+  if (!match) return showStatus("Enter a GitHub pull request URL.");
+
+  const [, repository, number] = match;
   pullRequestInput.value = `https://github.com/${repository}/pull/${number}`;
+  history.replaceState(null, "", `?repo=${repository}&pr=${number}`);
   return showIcons("Loading pull request…", () => fetchPullRequestIcons(repository, number));
 }
 
@@ -134,22 +149,25 @@ fileInput.addEventListener("change", () => {
   fileInput.value = "";
 });
 
-document.addEventListener("dragover", (event) => event.preventDefault());
+const setDragging = (isDragging) => document.body.classList.toggle("dragging", isDragging);
+
+document.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  setDragging(true);
+});
+document.addEventListener("dragleave", (event) => {
+  const hasLeftWindow = !event.relatedTarget;
+  if (hasLeftWindow) setDragging(false);
+});
 document.addEventListener("drop", (event) => {
   event.preventDefault();
+  setDragging(false);
   showFiles(event.dataTransfer.files);
 });
 
 pullRequestForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const match = pullRequestInput.value.trim().match(PULL_REQUEST_URL);
-  if (!match) {
-    status.textContent = "Enter a GitHub pull request URL.";
-    return;
-  }
-  const [, repository, number] = match;
-  history.replaceState(null, "", `?repo=${repository}&pr=${number}`);
-  showPullRequest(repository, number);
+  openPullRequest(pullRequestInput.value);
 });
 
 sizeOptions.addEventListener("change", () => {
@@ -159,6 +177,6 @@ sizeOptions.addEventListener("change", () => {
 const parameters = new URLSearchParams(location.search);
 const repository = parameters.get("repo");
 const number = parameters.get("pr");
-if (/^[\w.-]+\/[\w.-]+$/.test(repository) && /^\d+$/.test(number)) {
-  showPullRequest(repository, number);
+if (repository && number) {
+  openPullRequest(`https://github.com/${repository}/pull/${number}`);
 }

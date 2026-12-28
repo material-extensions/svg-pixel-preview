@@ -2,8 +2,12 @@
   color-scheme: dark;
   font-family: system-ui, sans-serif;
   --border: #8886;
+  --accent: #6cb6ff;
+  --accent-surface: #6cb6ff1a;
+  --surface: #8881;
   --gap: 1rem;
   --radius: 0.5rem;
+  accent-color: var(--accent);
 }
 
 body {
@@ -18,46 +22,119 @@ header {
   align-items: center;
 }
 
+h1 {
+  font-size: 1.5rem;
+}
+
 a {
-  color: #6cb6ff;
+  color: var(--accent);
 }
 
 #drop-zone {
   display: block;
-  padding: 2rem;
+  padding: 2.5rem var(--gap);
   border: 2px dashed var(--border);
   border-radius: var(--radius);
+  background: var(--surface);
   text-align: center;
   cursor: pointer;
 
-  input {
-    display: block;
-    margin: 0.5rem auto 0;
+  &:hover,
+  &:focus-within,
+  .dragging & {
+    border-color: var(--accent);
+    background: var(--accent-surface);
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
 }
 
 form {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-block: var(--gap);
 
   input {
-    flex: 1;
+    flex: 1 1 16rem;
     min-inline-size: 0;
-    padding: 0.5rem;
+  }
+
+  input,
+  button {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--accent);
+    }
   }
 }
 
-fieldset,
-#previews,
-.themes {
+fieldset {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap);
 }
 
+#previews,
+.themes {
+  display: grid;
+  gap: var(--gap);
+}
+
+.themes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
 fieldset {
+  margin-inline: 0;
   border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+body:has(#show-grid:not(:checked)) .pixels::after {
+  display: none;
+}
+
+#status {
+  text-align: center;
+
+  &.loading::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-end: 0.5em;
+    vertical-align: -0.15em;
+    border: 2px solid var(--border);
+    border-block-start-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
 }
 
 figure {
@@ -65,6 +142,7 @@ figure {
   padding: var(--gap);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface);
 }
 
 figcaption {
@@ -75,9 +153,12 @@ figcaption {
 
 .images {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
   align-items: center;
   gap: var(--gap);
-  padding: 0.5rem;
+  padding: 2rem var(--gap);
+  border-radius: var(--radius);
   background: light-dark(#fff, #1e1e1e);
 
   &.dark-theme {
@@ -90,11 +171,13 @@ figcaption {
 }
 
 .pixels {
+  --grid-color: light-dark(#0009, #fff9);
   position: relative;
   inline-size: 288px;
   aspect-ratio: 1;
 
   canvas {
+    display: block;
     inline-size: 100%;
     block-size: 100%;
     image-rendering: pixelated;
@@ -106,8 +189,8 @@ figcaption {
     /* 1px larger than the icon, so the closing lines don't cover the last cells. */
     inset: 0 -1px -1px 0;
     background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
     background-size: calc((100% - 1px) / var(--size)) calc((100% - 1px) / var(--size));
   }
 }
@@ -116,4 +199,10 @@ figcaption {
   inline-size: 96px;
   aspect-ratio: 1;
   object-fit: contain;
+}
+
+@media (max-width: 26rem) {
+  .pixels {
+    inline-size: 192px;
+  }
 }

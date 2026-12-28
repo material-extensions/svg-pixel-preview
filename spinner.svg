@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <style>
+    path { animation: blink 1s ease-in-out infinite; }
+    path:nth-of-type(2) { animation-delay: 0.2s; }
+    path:nth-of-type(3) { animation-delay: 0.4s; }
+    path:nth-of-type(4) { animation-delay: 0.6s; }
+    path:nth-of-type(5) { animation-delay: 0.8s; }
+    @keyframes blink {
+      0%, 60%, 100% { opacity: 0.2; }
+      30% { opacity: 1; }
+    }
+  </style>
+  <rect width="16" height="16" rx="3" fill="#1e1e1e" shape-rendering="geometricPrecision"/>
+  <path fill="#42a5f5" d="M2 2h4v4H2z"/>
+  <path fill="#ffca28" d="M10 2h4v4h-4z"/>
+  <path fill="#42a5f5" d="M6 6h4v4H6z"/>
+  <path fill="#26a69a" d="M2 10h4v4H2z"/>
+  <path fill="#42a5f5" d="M10 10h4v4h-4z"/>
+</svg>

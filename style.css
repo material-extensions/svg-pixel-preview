@@ -141,21 +141,11 @@ fieldset {
 
   &.loading::before {
     content: "";
-    display: inline-block;
-    inline-size: 1em;
-    block-size: 1em;
-    margin-inline-end: 0.5em;
-    vertical-align: -0.15em;
-    border: 2px solid var(--border);
-    border-block-start-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-}
-
-@keyframes spin {
-  to {
-    rotate: 1turn;
+    display: block;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin: 0 auto 0.5rem;
+    background: url("spinner.svg") center / contain;
   }
 }
 

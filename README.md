@@ -1,24 +1,21 @@
 # SVG Pixel Preview
 
-Preview how any SVG looks when rasterized at small pixel sizes. See a side-by-side comparison of the blocky pixelated version next to the crisp original — useful for designing icons that need to look good at 16x16, 24x24, 32x32, or 48x48 pixels.
+Check how SVG icons look when rasterized at 16, 24, 32 or 48 pixels.
 
 **Live:** [material-extensions.github.io/svg-pixel-preview](https://material-extensions.github.io/svg-pixel-preview/)
 
-## Features
+## Usage
 
-- Drag-and-drop or file picker to load any SVG
-- Canvas-based rasterization at the exact target pixel size
-- Pixelated upscale (`image-rendering: pixelated`) to inspect individual pixels
-- Toggle between multiple preview sizes (16, 24, 32, 48)
-- Dark UI with checkerboard transparency background
+- Drop or choose one or more SVG files.
+- Or enter the URL of a public GitHub pull request.
+- Or link to a pull request directly: `?repo=owner/repository&pr=123`
+
+GitHub limits how many API requests can be made without signing in (60 per hour and IP address).
 
 ## Development
 
-```bash
-npm install
-npm run dev
-```
+Plain HTML, CSS and JavaScript without dependencies or a build step. Open `index.html` in a browser.
 
-## Tech Stack
+## Deployment
 
-Vite + React + TypeScript
+GitHub Pages serves the root of the `main` branch.

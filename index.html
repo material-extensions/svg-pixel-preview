@@ -1,13 +1,57 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SVG Pixel Preview</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header>
+      <h1>SVG Pixel Preview</h1>
+      <a href="https://github.com/material-extensions/svg-pixel-preview">GitHub</a>
+    </header>
+
+    <main>
+      <label id="drop-zone">
+        Drop SVG files here or click to choose
+        <input id="file-input" type="file" accept=".svg,image/svg+xml" multiple />
+      </label>
+
+      <form id="pull-request-form">
+        <input id="pull-request-url" type="url" required aria-label="Pull request URL"
+          placeholder="https://github.com/owner/repository/pull/123" />
+        <button>Load pull request</button>
+      </form>
+
+      <fieldset id="size-options">
+        <legend>Size</legend>
+        <label><input type="radio" name="size" value="16" checked /> 16px</label>
+        <label><input type="radio" name="size" value="24" /> 24px</label>
+        <label><input type="radio" name="size" value="32" /> 32px</label>
+        <label><input type="radio" name="size" value="48" /> 48px</label>
+      </fieldset>
+
+      <p id="status" role="status"></p>
+      <div id="previews"></div>
+    </main>
+
+    <template id="preview-template">
+      <figure>
+        <figcaption></figcaption>
+        <div class="themes">
+          <div class="images dark-theme">
+            <div class="pixels"><canvas></canvas></div>
+            <img class="original" alt="" />
+          </div>
+          <div class="images light-theme">
+            <div class="pixels"><canvas></canvas></div>
+            <img class="original" alt="" />
+          </div>
+        </div>
+      </figure>
+    </template>
   </body>
 </html>

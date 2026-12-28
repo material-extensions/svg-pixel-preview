@@ -104,16 +104,6 @@ fieldset {
   border-radius: var(--radius);
 }
 
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-}
-
-body:has(#show-grid:not(:checked)) .pixels::after {
-  display: none;
-}
-
 #status {
   text-align: center;
 
@@ -171,27 +161,17 @@ figcaption {
 }
 
 .pixels {
-  --grid-color: light-dark(#0009, #fff9);
-  position: relative;
+  --checker-color: light-dark(#0000001f, #ffffff17);
   inline-size: 288px;
   aspect-ratio: 1;
+  background: repeating-conic-gradient(var(--checker-color) 0 25%, transparent 0 50%) 0 0 /
+    calc(200% / var(--size)) calc(200% / var(--size));
 
   canvas {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     image-rendering: pixelated;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    /* 1px larger than the icon, so the closing lines don't cover the last cells. */
-    inset: 0 -1px -1px 0;
-    background-image:
-      linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-    background-size: calc((100% - 1px) / var(--size)) calc((100% - 1px) / var(--size));
   }
 }
 

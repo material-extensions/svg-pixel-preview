@@ -1,10 +1,18 @@
 :root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  --text: #fff;
+  --background: #121212;
   --border: #8886;
   --accent: #6cb6ff;
   --accent-surface: #6cb6ff1a;
+  --on-accent: #121212;
   --surface: #8881;
+  --backdrop: #0009;
+  --preview-background: light-dark(#fff, #1e1e1e);
+  --checker-color: light-dark(#0000001f, #ffffff17);
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
   --gap: 1rem;
   --radius: 0.5rem;
   accent-color: var(--accent);
@@ -30,26 +38,46 @@ a {
   color: var(--accent);
 }
 
-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--gap);
-}
-
 button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
   font: inherit;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, filter 0.15s;
 
   &:hover {
     border-color: var(--accent);
+    background: var(--accent-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
+#pull-request-form button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+}
+
+#help button {
+  padding: 0.4rem 1rem;
+}
+
 .help-button {
-  inline-size: 2rem;
+  inline-size: 1.5rem;
   aspect-ratio: 1;
+  margin-inline-start: 0.25rem;
+  padding: 0;
   border-radius: 50%;
 }
 
@@ -66,7 +94,7 @@ button {
   }
 
   &::backdrop {
-    background: #0009;
+    background: var(--backdrop);
   }
 }
 
@@ -171,7 +199,7 @@ figcaption {
   gap: var(--gap);
   padding: 2rem var(--gap);
   border-radius: var(--radius);
-  background: light-dark(#fff, #1e1e1e);
+  background: var(--preview-background);
 
   &.dark-theme {
     color-scheme: dark;
@@ -183,7 +211,6 @@ figcaption {
 }
 
 .pixels {
-  --checker-color: light-dark(#0000001f, #ffffff17);
   inline-size: 288px;
   aspect-ratio: 1;
   background: repeating-conic-gradient(var(--checker-color) 0 25%, transparent 0 50%) 0 0 /

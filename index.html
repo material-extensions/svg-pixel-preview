@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SVG Pixel Preview</title>
+    <title>SVG Pixel Preview – Test icons at 16, 24, 32 and 48px</title>
+    <meta name="description" content="Preview how SVG icons render at 16, 24, 32 and 48px on dark and light backgrounds. Drop files or load a GitHub pull request." />
+    <link rel="canonical" href="https://material-extensions.github.io/svg-pixel-preview/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SVG Pixel Preview" />
+    <meta property="og:description" content="See how sharp your SVG icons are at 16, 24, 32 and 48px." />
+    <meta property="og:url" content="https://material-extensions.github.io/svg-pixel-preview/" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
@@ -11,10 +17,7 @@
   <body>
     <header>
       <h1>SVG Pixel Preview</h1>
-      <nav>
-        <button class="help-button" popovertarget="help" aria-label="Help">?</button>
-        <a href="https://github.com/material-extensions/svg-pixel-preview">GitHub</a>
-      </nav>
+      <a href="https://github.com/material-extensions/svg-pixel-preview">GitHub</a>
     </header>
 
     <div id="help" popover>
@@ -31,6 +34,10 @@
     </div>
 
     <main>
+      <p>Check how sharp your SVG icons are when rendered at 16, 24, 32 or 48 pixels.
+        <button class="help-button" popovertarget="help" aria-label="Help">?</button>
+      </p>
+
       <label id="drop-zone">
         Drop SVG files here or click to choose
         <input id="file-input" class="visually-hidden" type="file" accept=".svg,image/svg+xml" multiple />

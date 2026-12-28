@@ -11,8 +11,24 @@
   <body>
     <header>
       <h1>SVG Pixel Preview</h1>
-      <a href="https://github.com/material-extensions/svg-pixel-preview">GitHub</a>
+      <nav>
+        <button class="help-button" popovertarget="help" aria-label="Help">?</button>
+        <a href="https://github.com/material-extensions/svg-pixel-preview">GitHub</a>
+      </nav>
     </header>
+
+    <div id="help" popover>
+      <h2>Why do the icons look pixelated?</h2>
+      <p>
+        Screens draw icons with a limited number of pixels. At 16px, an icon only has a grid of 16×16
+        pixels. The large preview draws it at that size and then enlarges it, so you can see every pixel.
+      </p>
+      <p>
+        Edges that follow the grid look sharp. Edges that cross a pixel only partly fill it, which
+        creates faded pixels and makes the icon look blurry.
+      </p>
+      <button popovertarget="help" popovertargetaction="hide">Close</button>
+    </div>
 
     <main>
       <label id="drop-zone">

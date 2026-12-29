@@ -224,6 +224,11 @@ figcaption {
   }
 }
 
+body:has(#actual-size:checked) .pixels {
+  inline-size: calc(var(--size) * 1px);
+  background: none;
+}
+
 .original {
   inline-size: 96px;
   aspect-ratio: 1;
